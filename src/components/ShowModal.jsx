@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { Link } from "react-router-dom";
 
 export default function ShowModal({
   show,
@@ -29,10 +30,7 @@ export default function ShowModal({
       aria-modal="true"
       aria-labelledby="modal-show-title"
     >
-      <div
-        className="modal-card"
-        onClick={(event) => event.stopPropagation()}
-      >
+      <div className="modal-card" onClick={(event) => event.stopPropagation()}>
         <button
           type="button"
           className="modal-close"
@@ -61,10 +59,7 @@ export default function ShowModal({
               <span className="hero__pill">HD</span>
             </div>
 
-            <p className="modal-description">
-              {show.description ||
-                `${show.title} is a featured ${show.genre.toLowerCase()} series from ${show.year} streaming now on StreamVibe.`}
-            </p>
+            <p className="modal-description">{show.description}</p>
 
             <div className="modal-actions">
               <button
@@ -72,11 +67,17 @@ export default function ShowModal({
                 className={`btn-watchlist ${isInWatchlist ? "is-added" : ""}`}
                 onClick={() => onToggleWatchlist(show.id)}
               >
-                {isInWatchlist ? "✓ Remove from Watchlist" : "+ Add to Watchlist"}
+                {isInWatchlist
+                  ? "✓ Remove from Watchlist"
+                  : "+ Add to Watchlist"}
               </button>
-              <button type="button" className="btn-secondary" onClick={onClose}>
-                Close
-              </button>
+              <Link
+                to={`/show/${show.id}`}
+                className="btn-secondary details-link-btn"
+                onClick={onClose}
+              >
+                Full Details →
+              </Link>
             </div>
           </div>
         </div>
