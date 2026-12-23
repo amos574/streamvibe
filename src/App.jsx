@@ -4,6 +4,8 @@ import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
 import ShowRow from "./components/ShowRow";
 import ShowModal from "./components/ShowModal";
+import TrailerModal from "./components/TrailerModal";
+import CommandPalette from "./components/CommandPalette";
 import ShowDetailsPage from "./pages/ShowDetailsPage";
 import WatchlistPage from "./pages/WatchlistPage";
 import { fetchShows, searchShows } from "./services/tvmaze";
@@ -18,6 +20,9 @@ export default function App() {
   const [searchResults, setSearchResults] = useState(null);
   const [selectedGenre, setSelectedGenre] = useState("All");
   const [selectedShow, setSelectedShow] = useState(null);
+  const [trailerShow, setTrailerShow] = useState(null);
+  const [cmdOpen, setCmdOpen] = useState(false);
+  const [scrollProgress, setScrollProgress] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const navigate = useNavigate();
@@ -34,6 +39,28 @@ export default function App() {
   useEffect(() => {
     localStorage.setItem(WATCHLIST_KEY, JSON.stringify(watchlist));
   }, [watchlist]);
+
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setCmdOpen((prev) => !prev);
+      }
+    };
+
+    const onScroll = () => {
+      const total =
+        document.documentElement.scrollHeight - window.innerHeight;
+      setScrollProgress(total > 0 ? (window.scrollY / total) * 100 : 0);
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -123,6 +150,12 @@ export default function App() {
 
   return (
     <div className="app">
+      <div
+        className="scroll-progress"
+        style={{ width: `${scrollProgress}%` }}
+        aria-hidden="true"
+      />
+
       <Navbar
         watchlistCount={watchlist.length}
         searchQuery={searchQuery}
@@ -139,6 +172,7 @@ export default function App() {
                 featuredShows={spotlightShows}
                 watchlist={watchlist}
                 onToggleWatchlist={handleToggleWatchlist}
+                onWatchTrailer={setTrailerShow}
               />
 
               <div className="rows-container">
@@ -248,6 +282,7 @@ export default function App() {
             <ShowDetailsPage
               watchlist={watchlist}
               onToggleWatchlist={handleToggleWatchlist}
+              onWatchTrailer={setTrailerShow}
             />
           }
         />
@@ -260,6 +295,17 @@ export default function App() {
           selectedShow ? watchlist.includes(selectedShow.id) : false
         }
         onToggleWatchlist={handleToggleWatchlist}
+      />
+
+      <TrailerModal
+        show={trailerShow}
+        onClose={() => setTrailerShow(null)}
+      />
+
+      <CommandPalette
+        isOpen={cmdOpen}
+        onClose={() => setCmdOpen(false)}
+        initialShows={shows}
       />
     </div>
   );

@@ -4,7 +4,8 @@ import { Link } from "react-router-dom";
 export default function Hero({
   featuredShows = [],
   watchlist = [],
-  onToggleWatchlist
+  onToggleWatchlist,
+  onWatchTrailer
 }) {
   const [index, setIndex] = useState(0);
 
@@ -56,6 +57,13 @@ export default function Hero({
           >
             View Full Details →
           </Link>
+          <button
+            type="button"
+            className="btn-secondary"
+            onClick={() => onWatchTrailer?.(featured)}
+          >
+            ▶ Watch Trailer
+          </button>
           <button
             type="button"
             className={`btn-secondary ${isInWatchlist ? "is-added" : ""}`}

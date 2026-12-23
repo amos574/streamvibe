@@ -6,7 +6,11 @@ import {
   fetchShowEpisodes
 } from "../services/tvmaze";
 
-export default function ShowDetailsPage({ watchlist, onToggleWatchlist }) {
+export default function ShowDetailsPage({
+  watchlist,
+  onToggleWatchlist,
+  onWatchTrailer
+}) {
   const { id } = useParams();
   const [show, setShow] = useState(null);
   const [cast, setCast] = useState([]);
@@ -118,6 +122,13 @@ export default function ShowDetailsPage({ watchlist, onToggleWatchlist }) {
               {isInWatchlist
                 ? "✓ Remove from Watchlist"
                 : "+ Add to Watchlist"}
+            </button>
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={() => onWatchTrailer?.(show)}
+            >
+              ▶ Watch Trailer
             </button>
             {show.officialSite && (
               <a
